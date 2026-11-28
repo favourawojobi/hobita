@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
+import { VoiceConcierge } from "@/components/VoiceConcierge";
 import {
   IconActivity,
   IconArrowRight,
@@ -487,6 +488,8 @@ export function LandingPage() {
           </p>
         </div>
       </footer>
+
+      <VoiceConcierge positionClass="bottom-6 right-5 sm:bottom-8 sm:right-8" />
     </div>
   );
 }

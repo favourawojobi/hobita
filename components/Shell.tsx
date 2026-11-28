@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { Logo } from "@/components/Logo";
+import { VoiceConcierge } from "@/components/VoiceConcierge";
 import {
   IconClose,
   IconShieldCheck,
@@ -178,6 +179,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
+
+      <VoiceConcierge />
     </div>
   );
 }

@@ -14,7 +14,6 @@ import {
   IconVault,
 } from "@/components/Icons";
 import { AddressChip, NetworkNode } from "@/components/Web3Elements";
-import { VoiceConcierge } from "@/components/VoiceConcierge";
 
 const PROGRAM_ID =
   process.env.NEXT_PUBLIC_PROGRAM_ID ||
@@ -293,8 +292,6 @@ export function AppDashboard() {
       <footer className="mt-8 pb-2 text-center text-[11px] text-ink/45">
         Solana Devnet Deployment · Test USDC Only · Hobita Protocol
       </footer>
-
-      <VoiceConcierge />
     </Shell>
   );
 }

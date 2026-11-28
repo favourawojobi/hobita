@@ -35,7 +35,11 @@ type SpeechRecognitionInstance = {
   stop: () => void;
 };
 
-export function VoiceConcierge() {
+export function VoiceConcierge({
+  positionClass = "bottom-24 right-4 sm:right-[max(1.5rem,calc(50%-255px))]",
+}: {
+  positionClass?: string;
+} = {}) {
   const { walletAddress: pollarAddress } = usePollar();
   const { publicKey } = useWallet();
   const currentWallet = pollarAddress || (publicKey ? publicKey.toBase58() : "");
@@ -188,7 +192,7 @@ export function VoiceConcierge() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Hobita Voice Concierge"
-        className="fixed bottom-24 right-4 z-40 flex items-center gap-2.5 rounded-full border border-gold/45 bg-gradient-to-br from-forest via-[#113529] to-[#0B221A] px-4 py-3 text-cream shadow-vault transition duration-200 hover:-translate-y-0.5 hover:border-gold active:scale-95 sm:right-[max(1.5rem,calc(50%-255px))]"
+        className={`fixed z-40 flex items-center gap-2.5 rounded-full border border-gold/55 bg-gradient-to-br from-forest via-[#113529] to-[#0B221A] px-4 py-3 text-cream shadow-vault transition duration-200 hover:-translate-y-0.5 hover:border-gold active:scale-95 ${positionClass}`}
       >
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" />
