@@ -89,11 +89,18 @@ jobs:
           install -m 600 /dev/null "$RUNNER_TEMP/deployer.json"
           printf '%s' "$SOLANA_DEVNET_KEYPAIR" > "$RUNNER_TEMP/deployer.json"
           solana config set --url devnet --keypair "$RUNNER_TEMP/deployer.json"
-          # Devnet deployer needs SOL for deploy + transaction fees.
-          for attempt in 1 2 3; do
-            solana airdrop 2 --url devnet && break || echo "airdrop attempt $attempt failed, retrying"
-            sleep 8
-          done
+          # Devnet deployer needs SOL for deploy + transaction fees. The GitHub
+          # Actions IP is heavily rate-limited for devnet airdrops, so only
+          # request an airdrop when the wallet is empty.
+          BALANCE_LAMPORTS="$(solana balance --lamports || echo 0)"
+          if [ "$BALANCE_LAMPORTS" -lt 1000000000 ]; then
+            for attempt in 1 2 3; do
+              solana airdrop 2 --url devnet && break || echo "airdrop attempt $attempt failed, retrying"
+              sleep 8
+            done
+          else
+            echo "Deployer already funded: $BALANCE_LAMPORTS lamports; skipping airdrop"
+          fi
           solana balance
           solana program deploy target/deploy/hobita.so \
             --program-id keys/hobita-devnet.json \

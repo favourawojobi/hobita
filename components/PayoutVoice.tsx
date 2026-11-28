@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { IconClock, IconMic, IconVolume } from "@/components/Icons";
 
 function humanDuration(seconds: number) {
   if (seconds < 90) return `${Math.max(1, Math.round(seconds))} seconds`;
@@ -108,52 +109,46 @@ export function PayoutVoice({
   }
 
   return (
-    <div className="card mt-2 border-forest/10 bg-white/60">
+    <div className="card mt-2 border-forest/10 bg-white/80 p-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-bold">Ask Hobita</p>
-          <p className="mt-0.5 text-[10px] text-ink/40">
-            ElevenLabs voice · English
+          <p className="text-xs font-bold text-ink">Voice Briefing</p>
+          <p className="mt-0.5 text-[10px] text-ink/45">
+            ElevenLabs TTS · On-chain status readout
           </p>
         </div>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
-            <path
-              d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3Z"
-              fill="currentColor"
-            />
-            <path
-              d="M6 11a6 6 0 0 0 12 0M12 17v3"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest text-cream shadow-sm">
+          {busy ? (
+            <IconVolume className="h-4 w-4 animate-pulse" />
+          ) : (
+            <IconMic className="h-4 w-4" />
+          )}
         </span>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          className="btn-ghost !min-h-[42px] !px-3 !text-[11px]"
+          className="btn-ghost !min-h-[40px] !px-3 !text-[11px]"
           disabled={busy}
           onClick={() => speak(payoutLine)}
         >
-          {busy ? "Speaking…" : "When is my payout?"}
+          <IconVolume className="h-3.5 w-3.5 text-moss" />
+          <span>{busy ? "Speaking..." : "When is my payout?"}</span>
         </button>
         <button
           type="button"
-          className="btn-ghost !min-h-[42px] !px-3 !text-[11px]"
+          className="btn-ghost !min-h-[40px] !px-3 !text-[11px]"
           disabled={busy}
           onClick={() => speak(dueLine)}
         >
-          When is it due?
+          <IconClock className="h-3.5 w-3.5 text-forest/70" />
+          <span>When is it due?</span>
         </button>
       </div>
 
       {script && (
-        <p className="mt-2 text-[11px] leading-relaxed text-ink/50">
+        <p className="mt-2.5 rounded-2xl border border-forest/8 bg-cream/70 px-3 py-2 text-[11px] leading-relaxed text-ink/65">
           &ldquo;{script}&rdquo;
         </p>
       )}

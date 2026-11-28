@@ -16,13 +16,23 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+import { PollarProvider } from "@/lib/pollar";
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
-        <WalletProvider>{children}</WalletProvider>
+        <PollarProvider
+          client={{
+            apiKey:
+              process.env.NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY ||
+              "pub_testnet_3d1cea4eb4236ec13ad12c4bd4b0fe3c",
+          }}
+        >
+          <WalletProvider>{children}</WalletProvider>
+        </PollarProvider>
       </body>
     </html>
   );

@@ -8,6 +8,7 @@ import {
   getDemoKeypairs,
   isDemoWallet,
 } from "@/components/DemoWalletAdapter";
+import { IconCheckCircle, IconSliders } from "@/components/Icons";
 import {
   contribute,
   coverDefault,
@@ -156,17 +157,19 @@ export function DemoPanel({
   return (
     <section className="card mt-5 border-dashed border-gold/60 bg-gold/5">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-forest/70">
-          Demo tools
-        </h2>
-        <span className="text-[10px] font-semibold text-ink/35">
+        <div className="flex items-center gap-2">
+          <IconSliders className="h-3.5 w-3.5 text-forest" />
+          <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-forest">
+            Devnet Multi-Signer Tools
+          </h2>
+        </div>
+        <span className="mono text-[10px] font-semibold text-ink/45">
           real devnet txs
         </span>
       </div>
-      <p className="mt-1.5 text-[11px] leading-relaxed text-ink/50">
-        You are acting as a Hobita demo wallet. These buttons let one person
-        play every member — each action is signed by that member&apos;s key and
-        lands on devnet.
+      <p className="mt-1.5 text-[11px] leading-relaxed text-ink/60">
+        Simulate all circle participants from one session. Each button signs
+        with the member&apos;s own keypair on Solana devnet.
       </p>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
@@ -176,7 +179,7 @@ export function DemoPanel({
           disabled={Boolean(busy)}
           onClick={fundAll}
         >
-          {busy === "fund" ? "Funding…" : "1 · Fund all"}
+          {busy === "fund" ? "Funding..." : "1 · Fund all"}
         </button>
         <button
           type="button"
@@ -184,7 +187,7 @@ export function DemoPanel({
           disabled={Boolean(busy) || missing.length === 0}
           onClick={joinAll}
         >
-          {busy === "join" ? "Joining…" : `2 · Join ${missing.length}`}
+          {busy === "join" ? "Joining..." : `2 · Join ${missing.length}`}
         </button>
         <button
           type="button"
@@ -192,7 +195,7 @@ export function DemoPanel({
           disabled={Boolean(busy) || currentRound < 1 || demoUnpaid.length === 0}
           onClick={payAll}
         >
-          {busy === "pay" ? "Paying…" : `3 · Pay ${demoUnpaid.length}`}
+          {busy === "pay" ? "Paying..." : `3 · Pay ${demoUnpaid.length}`}
         </button>
         <button
           type="button"
@@ -200,17 +203,18 @@ export function DemoPanel({
           disabled={Boolean(busy) || currentRound < 1 || unpaid.length === 0}
           onClick={coverAll}
         >
-          {busy === "cover" ? "Covering…" : `4 · Cover ${unpaid.length}`}
+          {busy === "cover" ? "Covering..." : `4 · Cover ${unpaid.length}`}
         </button>
       </div>
 
       {log && (
-        <p className="mt-2 rounded-xl bg-moss/10 px-3 py-2 text-[11px] font-medium text-moss">
-          {log}
+        <p className="mt-2.5 flex items-center gap-1.5 rounded-xl bg-moss/10 px-3 py-2 text-[11px] font-medium text-moss">
+          <IconCheckCircle className="h-3.5 w-3.5 shrink-0" />
+          <span>{log}</span>
         </p>
       )}
       {error && (
-        <p className="mt-2 rounded-xl bg-coral/10 px-3 py-2 text-[11px] font-medium text-coral">
+        <p className="mt-2.5 rounded-xl bg-coral/10 px-3 py-2 text-[11px] font-medium text-coral">
           {error}
         </p>
       )}

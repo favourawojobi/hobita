@@ -7,6 +7,13 @@ import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Shell } from "@/components/Shell";
 import {
+  IconArrowRight,
+  IconLink,
+  IconPlus,
+  IconUsers,
+} from "@/components/Icons";
+import { NetworkNode } from "@/components/Web3Elements";
+import {
   fetchAllCircles,
   getReadOnlyProgram,
   statusOf,
@@ -89,34 +96,43 @@ export default function CirclesPage() {
       const key = new PublicKey(address);
       router.push(`/join/${key.toBase58()}`);
     } catch {
-      setInviteError("That does not look like a circle invite link or address.");
+      setInviteError("Enter a valid Solana circle address or invite URL.");
     }
   }
 
   return (
     <Shell>
       <section className="pt-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-moss">
-          Circles
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em]">
-          Find your people.
+        <div className="flex items-center justify-between gap-2">
+          <NetworkNode label="On-Chain Directory" />
+          <Link
+            href="/create"
+            className="inline-flex items-center gap-1 rounded-full bg-forest px-3 py-1.5 text-[11px] font-semibold text-cream shadow-sm transition hover:bg-moss"
+          >
+            <IconPlus className="h-3.5 w-3.5" />
+            <span>New Circle</span>
+          </Link>
+        </div>
+
+        <h1 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-ink">
+          Savings Circles
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink/60">
-          Join a circle that is still filling up, or check on one you are
-          already in.
+        <p className="mt-1.5 text-sm leading-relaxed text-ink/60">
+          Inspect live escrow vaults on Solana devnet, claim an open slot, or
+          manage your active turns.
         </p>
       </section>
 
-      <section className="card mt-5">
-        <label className="label" htmlFor="invite">
-          Have an invite?
+      <section className="card mt-5 p-4">
+        <label className="label flex items-center gap-1.5" htmlFor="invite">
+          <IconLink className="h-3.5 w-3.5 text-moss" />
+          <span>Join via invite address</span>
         </label>
         <div className="flex gap-2">
           <input
             id="invite"
-            className="input"
-            placeholder="Paste an invite link or circle address"
+            className="input mono text-xs"
+            placeholder="Paste /join/ link or PDA address"
             value={invite}
             onChange={(event) => {
               setInvite(event.target.value);
@@ -125,10 +141,11 @@ export default function CirclesPage() {
           />
           <button
             type="button"
-            className="btn-primary !min-h-[48px] !px-5"
+            className="btn-primary !min-h-[46px] !px-4"
             onClick={openInvite}
+            aria-label="Open invite"
           >
-            Open
+            <IconArrowRight className="h-4 w-4" />
           </button>
         </div>
         {inviteError && (
@@ -138,21 +155,26 @@ export default function CirclesPage() {
         )}
       </section>
 
-      <div className="mt-5 flex gap-1.5 overflow-x-auto pb-1">
-        {FILTERS.map((option) => (
-          <button
-            key={option}
-            type="button"
-            onClick={() => setFilter(option)}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
-              filter === option
-                ? "bg-forest text-cream"
-                : "bg-white/60 text-ink/50 ring-1 ring-forest/10 hover:text-ink"
-            }`}
-          >
-            {option}
-          </button>
-        ))}
+      <div className="mt-5 flex items-center justify-between gap-2">
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {FILTERS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setFilter(option)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                filter === option
+                  ? "bg-forest text-cream shadow-sm"
+                  : "border border-forest/10 bg-white/75 text-ink/60 hover:text-forest"
+              }`}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+        <span className="mono text-[10px] font-semibold text-ink/45">
+          {visible.length} found
+        </span>
       </div>
 
       <section className="mt-3 space-y-2.5">
@@ -160,20 +182,26 @@ export default function CirclesPage() {
           <div className="card animate-pulse">
             <div className="h-4 w-28 rounded bg-forest/10" />
             <div className="mt-3 h-8 w-40 rounded bg-forest/10" />
-            <div className="mt-4 h-3 w-full rounded bg-forest/5" />
+            <div className="mt-4 h-2 w-full rounded bg-forest/5" />
           </div>
         )}
 
         {!loading && visible.length === 0 && (
           <div className="card text-center">
-            <p className="text-sm font-bold">No circles here yet</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink/50">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-forest/8 text-forest">
+              <IconUsers className="h-5 w-5 text-moss" />
+            </div>
+            <p className="mt-3 text-sm font-bold text-ink">
+              No circles match this filter
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-ink/55">
               {filter === "All"
-                ? "Start the first one. It takes about a minute to set up."
-                : "Try a different filter, or start your own circle."}
+                ? "Deploy the first on-chain circle in under a minute."
+                : "Switch filters or deploy a new circle vault."}
             </p>
             <Link href="/create" className="btn-primary mt-4">
-              Start a circle
+              <IconPlus className="h-4 w-4" />
+              <span>Start a Circle</span>
             </Link>
           </div>
         )}
@@ -185,6 +213,11 @@ export default function CirclesPage() {
           const isMine = Boolean(
             publicKey && account.creator.equals(publicKey),
           );
+          const fillPct = Math.min(
+            100,
+            Math.round((account.memberCount / Math.max(account.maxMembers, 1)) * 100),
+          );
+
           return (
             <Link
               key={address.toBase58()}
@@ -193,33 +226,35 @@ export default function CirclesPage() {
                   ? `/join/${address.toBase58()}`
                   : `/circle/${address.toBase58()}`
               }
-              className="card block transition hover:-translate-y-0.5 hover:shadow-lift"
+              className="card group block transition hover:-translate-y-0.5 hover:border-forest/25 hover:shadow-lift"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="truncate text-sm font-bold">
+                    <h2 className="truncate text-sm font-bold text-ink">
                       {name || `Circle ${shortKey(address)}`}
                     </h2>
                     {isMine && (
-                      <span className="pill bg-gold/20 text-forest">Yours</span>
+                      <span className="pill bg-gold/20 text-[10px] text-forest">
+                        Creator
+                      </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-ink/40">
-                    {account.memberCount}/{account.maxMembers} members ·{" "}
-                    {usd(account.contribution)} each ·{" "}
+                  <p className="mt-0.5 text-[11px] text-ink/50">
+                    <span className="mono">{shortKey(address)}</span> ·{" "}
+                    {usd(account.contribution)}/round ·{" "}
                     {account.periodSeconds.toNumber() < 120
-                      ? `${account.periodSeconds.toNumber()}s rounds`
-                      : `${Math.round(account.periodSeconds.toNumber() / 86_400)}d rounds`}
+                      ? `${account.periodSeconds.toNumber()}s`
+                      : `${Math.round(account.periodSeconds.toNumber() / 86_400)}d`}
                   </p>
                 </div>
                 <span
                   className={`pill shrink-0 ${
                     status === "open"
-                      ? "bg-moss/10 text-moss"
+                      ? "bg-moss/12 text-moss"
                       : status === "active"
                         ? "bg-gold/20 text-forest"
-                        : "bg-forest/5 text-ink/45"
+                        : "bg-forest/5 text-ink/50"
                   }`}
                 >
                   {status === "open"
@@ -230,17 +265,33 @@ export default function CirclesPage() {
                 </span>
               </div>
 
-              <div className="mt-4 flex items-end justify-between border-t border-forest/5 pt-3">
+              <div className="mt-3">
+                <div className="flex items-center justify-between text-[10px] font-semibold text-ink/45">
+                  <span>
+                    {account.memberCount}/{account.maxMembers} slots filled
+                  </span>
+                  <span className="mono">{fillPct}%</span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-forest/8">
+                  <div
+                    className="h-full rounded-full bg-moss transition-all"
+                    style={{ width: `${fillPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3.5 flex items-end justify-between border-t border-forest/8 pt-3">
                 <div>
-                  <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-ink/35">
-                    Pot per round
+                  <div className="text-[9px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                    Round Pot
                   </div>
-                  <div className="text-xl font-bold tracking-tight">
+                  <div className="num text-xl font-bold tracking-tight text-ink">
                     {usd(pot)}
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-moss">
-                  {status === "open" ? "View invite →" : "Open circle →"}
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-moss transition group-hover:translate-x-0.5">
+                  <span>{status === "open" ? "Claim Slot" : "Open Vault"}</span>
+                  <IconArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>
             </Link>
@@ -248,8 +299,8 @@ export default function CirclesPage() {
         })}
       </section>
 
-      <p className="mt-5 text-center text-[11px] leading-relaxed text-ink/35">
-        Every circle shown is a live account on Solana devnet.
+      <p className="mt-5 text-center text-[11px] leading-relaxed text-ink/40">
+        All circles are read directly from Solana devnet program accounts.
       </p>
     </Shell>
   );

@@ -4,14 +4,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PublicKey } from "@solana/web3.js";
-import {
-  useConnection,
-  useWallet,
-} from "@solana/wallet-adapter-react";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { Shell } from "@/components/Shell";
 import { CopyButton } from "@/components/CopyButton";
 import { FaucetButton } from "@/components/FaucetButton";
+import {
+  IconArrowRight,
+  IconCheckCircle,
+  IconLock,
+  IconShieldCheck,
+} from "@/components/Icons";
+import { AddressChip, NetworkNode } from "@/components/Web3Elements";
 import {
   fetchCircle,
   fetchMembers,
@@ -127,88 +131,114 @@ export default function JoinPage() {
   const status = statusOf(circle);
   const deposit = circle.contribution.muln(Math.max(circle.maxMembers - 1, 0));
   const name = getCircleName(circleKey.toBase58());
+  const feeLabel =
+    circle.feeBps === 0
+      ? "0% payout fee"
+      : `${(circle.feeBps / 100).toFixed(1)}% payout fee`;
 
   return (
     <Shell>
       <section className="pt-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="pill bg-forest/5 text-forest ring-1 ring-forest/10">
-            {status === "open" ? "Open" : status}
-          </span>
-          <span className="text-[11px] font-semibold text-ink/40">
-            {circle.memberCount} of {circle.maxMembers} joined
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <NetworkNode
+            label={status === "open" ? "Open Escrow Invite" : `Status: ${status}`}
+            tone={status === "open" ? "moss" : "gold"}
+          />
+          <AddressChip address={circleKey.toBase58()} label="PDA" />
         </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em]">
-          {name || "Savings circle"}
+
+        <h1 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-ink">
+          {name || "Savings Circle"}
         </h1>
-        <p className="mt-1 text-sm text-ink/55">
-          You are invited to take a slot. The payout rotates one member per
-          round.
+        <p className="mt-1 text-sm text-ink/60">
+          Claim an available slot. The pot settles to one member per round.
         </p>
       </section>
 
-      <section className="card mt-5 bg-forest text-cream">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-cream/45">
-          Pot per round
+      <section className="vault-card mt-5">
+        <div className="relative flex items-center justify-between">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold">
+            Pot per round
+          </span>
+          <span className="mono text-[10px] text-cream/60">
+            {circle.memberCount}/{circle.maxMembers} joined
+          </span>
         </div>
-        <div className="mt-1 text-4xl font-bold tracking-tight">
+        <div className="num relative mt-1 text-4xl font-bold tracking-tight text-cream">
           {usd(circle.contribution.muln(circle.maxMembers))}
         </div>
-        <div className="mt-4 grid grid-cols-3 gap-3 border-t border-cream/10 pt-4">
+        <div className="relative mt-4 grid grid-cols-3 gap-3 border-t border-cream/10 pt-4">
           <div>
-            <div className="text-[10px] text-cream/45">Contribution</div>
-            <div className="mt-0.5 text-sm font-bold">
+            <div className="text-[10px] text-cream/50">Contribution</div>
+            <div className="num mt-0.5 text-sm font-bold text-cream">
               {usd(circle.contribution)}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-cream/45">Safety deposit</div>
-            <div className="mt-0.5 text-sm font-bold">{usd(deposit)}</div>
+            <div className="text-[10px] text-cream/50">Safety deposit</div>
+            <div className="num mt-0.5 text-sm font-bold text-cream">
+              {usd(deposit)}
+            </div>
           </div>
           <div>
-            <div className="text-[10px] text-cream/45">Members</div>
-            <div className="mt-0.5 text-sm font-bold">{circle.maxMembers}</div>
+            <div className="text-[10px] text-cream/50">Members</div>
+            <div className="num mt-0.5 text-sm font-bold text-cream">
+              {circle.maxMembers}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="card mt-3">
-        <div className="flex items-center justify-between">
+      <section className="card mt-3.5">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink/40">
-              Your slot
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink/45">
+              Your Position
             </p>
-            <p className="mt-1 text-sm font-bold">
+            <p className="mt-0.5 text-sm font-bold text-ink">
               {isMember
-                ? `Slot ${members.find((m) => m.account.wallet.equals(publicKey!))?.account.slot}`
-                : "Not joined yet"}
+                ? `Slot ${members.find((m) => m.account.wallet.equals(publicKey!))?.account.slot} Confirmed`
+                : "Ready to join"}
             </p>
           </div>
-          <CopyButton value={circleKey.toBase58()} label="Copy invite" />
+          <CopyButton value={circleKey.toBase58()} label="Copy address" />
         </div>
 
-        <p className="mt-3 text-[12px] leading-relaxed text-ink/55">
-          Joining moves {usd(deposit)} of test USDC into the circle vault as
-          your refundable safety deposit. It comes back when the circle ends,
-          minus anything used to cover a missed round.
+        <p className="mt-3 flex items-start gap-2 rounded-2xl border border-forest/8 bg-cream/70 p-3 text-[12px] leading-relaxed text-ink/65">
+          <IconLock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" />
+          <span>
+            Joining locks {usd(deposit)} USDC in the contract vault as
+            refundable collateral. Unspent collateral returns after round{" "}
+            {circle.maxMembers}.
+          </span>
         </p>
 
         {!connected ? (
-          <div className="mt-4">
+          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-forest/10 bg-forest/5 p-3">
+            <span className="text-xs font-semibold text-forest">
+              Connect wallet to lock slot
+            </span>
             <WalletMultiButton />
           </div>
         ) : status !== "open" ? (
-          <Link href={`/circle/${circleKey.toBase58()}`} className="btn-primary mt-4 w-full">
-            Open the circle
+          <Link
+            href={`/circle/${circleKey.toBase58()}`}
+            className="btn-primary mt-4 w-full"
+          >
+            <span>Open Circle Vault</span>
+            <IconArrowRight className="h-4 w-4" />
           </Link>
         ) : isMember ? (
-          <Link href={`/circle/${circleKey.toBase58()}`} className="btn-primary mt-4 w-full">
-            You are in — open the circle
+          <Link
+            href={`/circle/${circleKey.toBase58()}`}
+            className="btn-primary mt-4 w-full"
+          >
+            <span>Open Circle Room</span>
+            <IconArrowRight className="h-4 w-4" />
           </Link>
         ) : circle.memberCount >= circle.maxMembers ? (
           <p className="mt-4 rounded-2xl bg-gold/15 px-4 py-3 text-xs font-semibold text-forest">
-            This circle is full. Ask the creator to start it.
+            All slots are filled. Waiting for the creator to start round 1.
           </p>
         ) : (
           <>
@@ -218,7 +248,10 @@ export default function JoinPage() {
               disabled={busy || !USDC_MINT}
               onClick={onJoin}
             >
-              {busy ? "Locking your deposit…" : `Join and lock ${usd(deposit)}`}
+              <IconShieldCheck className="h-4 w-4" />
+              <span>
+                {busy ? "Locking deposit..." : `Join & Lock ${usd(deposit)}`}
+              </span>
             </button>
             <div className="mt-2">
               <FaucetButton amount={500} />
@@ -233,57 +266,64 @@ export default function JoinPage() {
         )}
 
         {signature && (
-          <a
-            href={`https://explorer.solana.com/tx/${signature}?cluster=devnet`}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 block text-center text-[11px] font-semibold text-moss underline"
-          >
-            Joined — view transaction
-          </a>
+          <div className="mt-3 flex items-center justify-between rounded-2xl border border-moss/20 bg-moss/8 px-3.5 py-2.5 text-xs">
+            <span className="flex items-center gap-1.5 font-semibold text-moss">
+              <IconCheckCircle className="h-4 w-4" />
+              <span>Slot locked on devnet</span>
+            </span>
+            <AddressChip address={signature} type="tx" />
+          </div>
         )}
       </section>
 
-      <section className="mt-4">
-        <h2 className="text-sm font-bold">Who is in</h2>
+      <section className="mt-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-bold text-ink">Member Roster</h2>
+          <span className="mono text-[11px] font-semibold text-ink/45">
+            {circle.memberCount}/{circle.maxMembers}
+          </span>
+        </div>
         <div className="mt-2 space-y-2">
           {Array.from({ length: circle.maxMembers }).map((_, index) => {
             const member = members.find((m) => m.account.slot === index + 1);
-            const isMe = member && publicKey && member.account.wallet.equals(publicKey);
+            const isMe =
+              member && publicKey && member.account.wallet.equals(publicKey);
             return (
               <div
                 key={index}
                 className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${
                   member
-                    ? "border-forest/10 bg-white/70"
+                    ? "border-forest/10 bg-white/80"
                     : "border-dashed border-forest/15 bg-transparent"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold ${
+                    className={`mono flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold ${
                       member
                         ? "bg-forest text-cream"
-                        : "bg-forest/5 text-ink/30"
+                        : "bg-forest/6 text-ink/35"
                     }`}
                   >
                     {index + 1}
                   </span>
                   <div>
-                    <p className="text-xs font-bold">
+                    <p className="text-xs font-bold text-ink">
                       {member
                         ? isMe
                           ? "You"
                           : shortKey(member.account.wallet)
                         : "Open slot"}
                     </p>
-                    <p className="text-[10px] text-ink/40">
-                      {member ? "Safety deposit locked" : "Waiting for a member"}
+                    <p className="text-[10px] text-ink/45">
+                      {member
+                        ? "Collateral locked in PDA"
+                        : "Available for invitee"}
                     </p>
                   </div>
                 </div>
                 {member && (
-                  <span className="pill bg-moss/10 text-moss">Joined</span>
+                  <span className="pill bg-moss/12 text-moss">Joined</span>
                 )}
               </div>
             );
@@ -291,9 +331,9 @@ export default function JoinPage() {
         </div>
       </section>
 
-      <p className="mt-5 text-center text-[11px] leading-relaxed text-ink/35">
+      <p className="mt-5 text-center text-[11px] leading-relaxed text-ink/45">
         {usdc(circle.contribution)} USDC per round · {circle.maxMembers} rounds
-        · 1.5% payout fee
+        · {feeLabel}
       </p>
     </Shell>
   );

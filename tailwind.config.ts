@@ -15,11 +15,31 @@ const config: Config = {
         coral: "#D97757",
       },
       boxShadow: {
-        soft: "0 18px 50px -24px rgba(18, 60, 46, 0.35)",
-        lift: "0 10px 30px -18px rgba(18, 60, 46, 0.45)",
+        soft: "0 18px 50px -24px rgba(18, 60, 46, 0.28)",
+        lift: "0 14px 34px -18px rgba(18, 60, 46, 0.42)",
+        vault: "0 24px 60px -24px rgba(10, 26, 18, 0.65)",
       },
       borderRadius: {
         "4xl": "2rem",
+      },
+      keyframes: {
+        orbit: {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+        counterOrbit: {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(-360deg)" },
+        },
+        fadeSlide: {
+          "0%": { opacity: "0", transform: "translateY(6px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+      },
+      animation: {
+        orbit: "orbit 48s linear infinite",
+        "counter-orbit": "counterOrbit 48s linear infinite",
+        "fade-slide": "fadeSlide 240ms ease-out both",
       },
     },
   },
