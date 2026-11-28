@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdmin, formatUsdc } from "@/lib/supabase-admin";
+import { matchKnowledge } from "@/lib/hobita-knowledge";
 
 export const runtime = "nodejs";
 
@@ -105,9 +106,11 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       question?: string;
       wallet?: string;
+      lastTopic?: string;
     };
     const question = (body.question || "").trim();
     const wallet = (body.wallet || "").trim();
+    const lastTopic = (body.lastTopic || "").trim() || undefined;
 
     if (!question) {
       return NextResponse.json(
@@ -120,7 +123,7 @@ export async function POST(request: Request) {
     const admin = getAdmin();
     const sources: string[] = [];
 
-    // 1. Load latest Firecrawl-indexed prices from Supabase (or live scrape if requested)
+    // 1. Load Firecrawl-indexed prices
     let prices: PriceEntry[] = [...FALLBACK_PRICES];
     if (admin) {
       const { data: dbPrices } = await admin
@@ -149,7 +152,6 @@ export async function POST(request: Request) {
       }
     }
 
-    // Optional live Firecrawl scrape if user specifically asks for live/latest price of a known service
     const mentionedService = ["spotify", "netflix", "chatgpt"].find((s) =>
       q.includes(s),
     );
@@ -208,35 +210,32 @@ export async function POST(request: Request) {
 
       if (memberRes.data) {
         memberships = memberRes.data as unknown as CircleMembership[];
-        if (memberships.length > 0) sources.push("Solana Circles");
       }
       if (subRes.data) {
         subscriptions = subRes.data;
-        if (subscriptions.length > 0) sources.push("SPL Subscriptions");
       }
     }
 
-    // 3. Route intent to accurate, spoken-friendly response
+    // 3. Check personal live queries first (my turn, my subscriptions, live service prices)
     let answer = "";
+    let topicId = lastTopic || "overview";
 
-    const asksAboutTurn =
-      /\b(turn|payout|slot|when|round|circle|ajo|esusu|chama|tanda|susu)\b/.test(
+    const asksPersonalTurn =
+      /\b(my turn|when.*my.*turn|next turn|my payout|my slot|when do i get paid|when am i paid)\b/.test(
         q,
-      ) && !/\b(subscription|spotify|netflix|chatgpt)\b/.test(q);
-
-    const asksAboutSubs =
-      /\b(sub|subscription|subscriptions|spotify|netflix|chatgpt|price|pricing|plan|plans|cancel|revoke|renew)\b/.test(
+      );
+    const asksPersonalSubs =
+      /\b(my sub|my subscriptions|what am i subscribed|what am i paying|active sub)\b/.test(
+        q,
+      );
+    const asksServicePrices =
+      Boolean(mentionedService) ||
+      /\b(compare|price|pricing|cost|how much)\b.*\b(spotify|netflix|chatgpt|plan|plans|subscription)\b/.test(
         q,
       );
 
-    const asksAboutCard = /\b(card|debit|freeze|cap|spend|insights)\b/.test(q);
-
-    const asksAboutSafety =
-      /\b(deposit|collateral|safe|trust|scam|miss|default|gas|sol|pollar|fee|how)\b/.test(
-        q,
-      );
-
-    if (asksAboutTurn) {
+    if (asksPersonalTurn) {
+      topicId = "circles_how";
       const active = memberships.find(
         (m) => m.circles && m.circles.status === "active",
       );
@@ -249,23 +248,39 @@ export async function POST(request: Request) {
         const pot = formatUsdc(c.contribution * c.max_members);
         const roundsAway = active.slot - c.current_round;
         const label = c.name || "your active circle";
+        sources.push("Your Circle");
         if (roundsAway === 0) {
-          answer = `It is your turn right now in ${label}! You are slot ${active.slot} in round ${c.current_round}. Once everyone pays, the $${pot} USDC pot releases to you.`;
+          answer = `It is your turn right now in ${label}. You are slot ${active.slot} in round ${c.current_round}. Once everyone pays, the $${pot} pot goes to you.`;
         } else if (roundsAway > 0) {
           const wait = humanWait(roundsAway * c.period_seconds);
-          answer = `In ${label}, you are slot ${active.slot} of ${c.max_members} and it is round ${c.current_round}. Your $${pot} USDC payout is ${roundsAway} round${roundsAway === 1 ? "" : "s"} away, in about ${wait}.`;
+          answer = `In ${label}, you are slot ${active.slot} of ${c.max_members} and it is round ${c.current_round}. Your $${pot} payout is ${roundsAway} round${roundsAway === 1 ? "" : "s"} away, in about ${wait}.`;
         } else {
-          answer = `You already received your $${pot} USDC payout in round ${active.slot} of ${label}. Your remaining safety deposit unlocks after round ${c.max_members}.`;
+          answer = `You already received your $${pot} payout in round ${active.slot} of ${label}. Your remaining safety deposit returns after round ${c.max_members}.`;
         }
       } else if (open && open.circles) {
         const c = open.circles;
-        answer = `You hold slot ${open.slot} in ${c.name || "an open circle"} (${c.max_members} members). Round 1 begins as soon as all slots are filled and the creator starts it.`;
+        sources.push("Your Circle");
+        answer = `You are in slot ${open.slot} of ${c.name || "an open circle"} (${c.max_members} members). Round 1 begins once all slots fill and the creator starts it.`;
       } else if (wallet) {
-        answer = `Your connected wallet is not in an active savings circle yet. Open the Circles tab to join an invite or deploy a new circle with 0% protocol fee.`;
+        answer = `You are not in an active savings circle yet. Tap Circles at the bottom to join an invite link or start a new circle with your group.`;
       } else {
-        answer = `Connect your wallet or Pollar Sign-In at the top so I can check your exact slot and payout countdown. Each member takes one round pot in slot order.`;
+        answer = `Sign in with Pollar at the top so I can check your exact turn and payout countdown. Each member takes one full pot in slot order.`;
       }
-    } else if (asksAboutSubs) {
+    } else if (asksPersonalSubs) {
+      topicId = "subscriptions_how";
+      const activeSubs = subscriptions.filter((s) => s.status === "active");
+      if (activeSubs.length > 0) {
+        sources.push("Your Subscriptions");
+        const total = activeSubs.reduce((s, x) => s + Number(x.amount), 0);
+        const names = activeSubs
+          .map((s) => `${s.service} ($${Number(s.amount).toFixed(2)})`)
+          .join(", ");
+        answer = `You have ${activeSubs.length} active subscription${activeSubs.length === 1 ? "" : "s"} totaling $${total.toFixed(2)} per month: ${names}.`;
+      } else {
+        answer = `You do not have any active subscriptions yet. Open the Subs tab to pick Spotify ($11.99+), Netflix ($6.99+), or ChatGPT Plus ($20+) with one approval.`;
+      }
+    } else if (asksServicePrices) {
+      topicId = "subscriptions_how";
       if (mentionedService) {
         const matched = prices
           .filter((p) => p.service === mentionedService)
@@ -279,34 +294,32 @@ export async function POST(request: Request) {
             s.status === "active",
         );
         const subNote = activeSub
-          ? ` You currently have ${activeSub.plan} active with ${activeSub.periods_remaining} periods left.`
-          : ` Subscribe in 1 click on the Subs tab with a 12-month capped SPL delegation.`;
-        answer = `Live Firecrawl pricing for ${mentionedService}: ${list} per month.${subNote}`;
-      } else if (q.includes("my") || q.includes("active")) {
-        const activeSubs = subscriptions.filter((s) => s.status === "active");
-        if (activeSubs.length > 0) {
-          const total = activeSubs.reduce((s, x) => s + Number(x.amount), 0);
-          const names = activeSubs.map((s) => `${s.service} ($${Number(s.amount).toFixed(2)})`).join(", ");
-          answer = `You have ${activeSubs.length} active subscription${activeSubs.length === 1 ? "" : "s"} totaling $${total.toFixed(2)} USDC per month: ${names}.`;
-        } else {
-          answer = `You have no active subscriptions on this wallet yet. You can subscribe to Spotify ($11.99+), Netflix ($6.99+), or ChatGPT Plus ($20+) on the Subs tab.`;
-        }
+          ? ` You already have ${activeSub.plan} active (${activeSub.periods_remaining} months left).`
+          : ` You can subscribe on the Subs tab with a 12-month spending cap.`;
+        answer = `Live Firecrawl prices for ${mentionedService}: ${list} per month.${subNote}`;
       } else {
         const spot = prices.find((p) => p.service === "spotify")?.price ?? 11.99;
-        const net = prices.find((p) => p.service === "netflix" && p.plan.toLowerCase() === "standard")?.price ?? 15.49;
+        const net =
+          prices.find(
+            (p) => p.service === "netflix" && p.plan.toLowerCase() === "standard",
+          )?.price ?? 15.49;
         const gpt = prices.find((p) => p.service === "chatgpt")?.price ?? 20;
-        answer = `Firecrawl tracks live USDC plans: Spotify from $${spot.toFixed(2)}, Netflix Standard at $${net.toFixed(2)}, and ChatGPT Plus at $${gpt.toFixed(2)}/mo. All use 12-month capped SPL delegations with 1-tap revoke.`;
+        answer = `Firecrawl tracks live monthly prices: Spotify from $${spot.toFixed(2)}, Netflix Standard at $${net.toFixed(2)}, and ChatGPT Plus at $${gpt.toFixed(2)}. You can cancel any plan in one tap on the Subs tab.`;
       }
       if (!sources.includes("Firecrawl Index")) sources.push("Firecrawl Index");
-    } else if (asksAboutCard) {
-      answer = `The Hobita Card bridges your Solana USDC balance to recurring merchants with instant card freeze and monthly spend caps ($50, $100, or $250). Visit the Card tab to manage controls.`;
-      sources.push("Hobita Card");
-    } else if (asksAboutSafety) {
-      answer = `Hobita is non-custodial on Solana. Every circle member locks a refundable safety deposit equal to contribution times (members minus 1). If someone misses a round, their deposit covers it automatically, and Pollar sponsors gas so you need 0 SOL.`;
-      sources.push("Solana PDA Escrow");
     } else {
-      answer = `Hobita combines Solana rotating savings circles (0% fee, refundable collateral) with Firecrawl-monitored recurring subscriptions and Pollar gasless login. Ask me when your next circle turn is or check live Spotify, Netflix, and ChatGPT prices.`;
-      sources.push("Hobita Protocol");
+      // 4. Query the plain-English Hobita Memory Base (with follow-up context!)
+      const matched = matchKnowledge(question, lastTopic);
+      if (matched) {
+        answer = matched.answer;
+        topicId = matched.id;
+        sources.push(`Hobita Guide · ${matched.topic}`);
+      } else {
+        topicId = "overview";
+        answer =
+          "Hobita helps you save in rotating group circles with refundable safety deposits, and pay monthly subscriptions like Spotify, Netflix, and ChatGPT without a bank card. Ask me about safety deposits, missed payments, cancelling, or your next turn.";
+        sources.push("Hobita Guide");
+      }
     }
 
     const voiceText = fitVoiceLimit(answer);
@@ -315,6 +328,7 @@ export async function POST(request: Request) {
       answer,
       voiceText,
       sources,
+      topicId,
     });
   } catch (error) {
     return NextResponse.json(

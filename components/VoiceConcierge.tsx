@@ -18,10 +18,10 @@ type Message = {
 };
 
 const QUICK_PROMPTS = [
+  "How does Hobita work?",
   "When is my next circle turn?",
+  "How does the safety deposit protect me?",
   "Compare Spotify, Netflix & ChatGPT prices",
-  "What are my active subscriptions?",
-  "How does the safety deposit work?",
 ];
 
 type SpeechRecognitionInstance = {
@@ -49,11 +49,12 @@ export function VoiceConcierge({
   const [busy, setBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
+  const [lastTopic, setLastTopic] = useState<string | undefined>(undefined);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      text: "Ask me when your next savings circle turn lands, live Firecrawl subscription prices, or anything about Hobita.",
-      sources: ["ElevenLabs Voice", "Firecrawl Index"],
+      text: "New to Hobita? Ask me how savings circles, safety deposits, or subscriptions work — or check your next payout turn and live prices.",
+      sources: ["Hobita Guide", "Firecrawl Index"],
     },
   ]);
 
@@ -116,14 +117,18 @@ export function VoiceConcierge({
         body: JSON.stringify({
           question,
           wallet: currentWallet || undefined,
+          lastTopic,
         }),
       });
       const data = (await res.json()) as {
         answer?: string;
         voiceText?: string;
         sources?: string[];
+        topicId?: string;
         error?: string;
       };
+
+      if (data.topicId) setLastTopic(data.topicId);
 
       const reply =
         data.answer || data.error || "Could not process that enquiry.";
