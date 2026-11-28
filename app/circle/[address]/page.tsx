@@ -353,7 +353,7 @@ export default function CirclePage() {
       {status === "open" && (
         <section className="mt-3.5 space-y-2.5">
           {!connected ? (
-            <div className="card flex items-center justify-between gap-3">
+            <div className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm font-bold text-ink">Connect to take a slot</p>
               <WalletMultiButton />
             </div>
@@ -423,7 +423,7 @@ export default function CirclePage() {
       {status === "active" && (
         <section className="mt-3.5 space-y-2.5">
           {!connected ? (
-            <div className="card flex items-center justify-between gap-3">
+            <div className="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm font-bold text-ink">Connect to settle round</p>
               <WalletMultiButton />
             </div>

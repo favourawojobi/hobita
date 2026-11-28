@@ -578,7 +578,7 @@ export default function SubscriptionsPage() {
                 </button>
               </div>
 
-              <div className="mt-3.5 grid grid-cols-3 gap-2">
+              <div className="mt-3.5 grid grid-cols-3 gap-1.5 sm:gap-2">
                 {srv.plans.map((p, idx) => (
                   <button
                     key={p.plan}
@@ -588,12 +588,12 @@ export default function SubscriptionsPage() {
                       setSelectedPlanIndex(idx);
                       setModalOpen(true);
                     }}
-                    className="rounded-xl border border-forest/10 bg-cream/70 p-2.5 text-center transition hover:border-moss/40 hover:bg-white"
+                    className="rounded-xl border border-forest/10 bg-cream/70 p-2 text-center transition hover:border-moss/40 hover:bg-white sm:p-2.5"
                   >
-                    <p className="truncate text-[11px] font-semibold text-ink/75">
+                    <p className="truncate text-[10px] font-semibold text-ink/75 sm:text-[11px]">
                       {p.plan}
                     </p>
-                    <p className="num mt-0.5 text-sm font-bold text-ink">
+                    <p className="num mt-0.5 text-xs font-bold text-ink sm:text-sm">
                       ${p.price.toFixed(2)}
                     </p>
                     <p className="text-[9px] text-ink/45">/mo</p>

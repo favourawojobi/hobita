@@ -58,7 +58,7 @@ export function AppDashboard() {
           <AddressChip address={PROGRAM_ID} label="ID" />
         </div>
 
-        <h1 className="mt-5 text-[2.4rem] font-bold leading-[1.03] tracking-[-0.04em] sm:text-[3.25rem]">
+        <h1 className="mt-4 text-[2rem] font-bold leading-[1.05] tracking-[-0.04em] sm:mt-5 sm:text-[3.25rem]">
           Your savings circle,
           <span className="block text-moss">enforced by code.</span>
         </h1>
@@ -80,20 +80,20 @@ export function AppDashboard() {
       </section>
 
       {/* Interactive Orbital Escrow Ring */}
-      <section className="relative mx-auto mt-9 w-full max-w-[350px]">
-        <div className="relative aspect-square">
+      <section className="relative mx-auto mt-8 w-full max-w-[276px] sm:mt-9 sm:max-w-[348px]">
+        <div className="relative aspect-square [--orbit-r:114px] sm:[--orbit-r:146px]">
           <div className="absolute inset-0 rounded-full border border-forest/12" />
           <div className="absolute inset-5 rounded-full border border-dashed border-moss/25" />
-          <div className="absolute inset-12 rounded-full border border-forest/8" />
+          <div className="absolute inset-11 rounded-full border border-forest/8 sm:inset-12" />
 
-          <div className="vault-card absolute left-1/2 top-1/2 flex h-36 w-36 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full !p-0 text-center">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gold">
+          <div className="vault-card absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full !p-0 text-center sm:h-36 sm:w-36">
+            <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-gold sm:text-[9px] sm:tracking-[0.2em]">
               PDA Escrow Pot
             </span>
-            <span className="num mt-0.5 text-3xl font-bold tracking-tight text-cream">
+            <span className="num mt-0.5 text-2xl font-bold tracking-tight text-cream sm:text-3xl">
               $100
             </span>
-            <span className="mono mt-0.5 text-[10px] text-cream/60">
+            <span className="mono mt-0.5 text-[9px] text-cream/60 sm:text-[10px]">
               5 × $20 USDC
             </span>
           </div>
@@ -106,19 +106,19 @@ export function AppDashboard() {
                   key={member.name}
                   className="absolute left-1/2 top-1/2"
                   style={{
-                    transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-148px) rotate(-${angle}deg)`,
+                    transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(calc(-1 * var(--orbit-r))) rotate(-${angle}deg)`,
                   }}
                 >
-                  <div className="animate-counter-orbit flex flex-col items-center gap-1">
+                  <div className="animate-counter-orbit flex flex-col items-center gap-0.5 sm:gap-1">
                     <div
-                      className={`relative flex h-11 w-11 items-center justify-center rounded-full text-xs font-bold shadow-lift ring-4 ring-cream ${member.color}`}
+                      className={`relative flex h-9 w-9 items-center justify-center rounded-full text-[11px] font-bold shadow-lift ring-2 ring-cream sm:h-11 sm:w-11 sm:text-xs sm:ring-4 ${member.color}`}
                     >
                       {member.initial}
                       <span className="mono absolute -bottom-1 -right-1 rounded-full bg-cream px-1 text-[8px] font-bold text-forest ring-1 ring-forest/15">
                         {member.slot}
                       </span>
                     </div>
-                    <span className="rounded-full bg-cream/90 px-1.5 text-[10px] font-semibold text-ink/70">
+                    <span className="rounded-full bg-cream/90 px-1.5 text-[9px] font-semibold text-ink/70 sm:text-[10px]">
                       {member.name}
                     </span>
                   </div>

@@ -116,7 +116,7 @@ export default function CreatePage() {
       </section>
 
       {!connected && (
-        <div className="card mt-5 flex items-center justify-between gap-3">
+        <div className="card mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-bold text-ink">Connect wallet to deploy</p>
             <p className="mt-0.5 text-xs text-ink/55">
@@ -143,7 +143,7 @@ export default function CreatePage() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="label mb-0" htmlFor="contribution">
               Contribution per round
             </label>

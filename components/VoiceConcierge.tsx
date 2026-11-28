@@ -43,7 +43,7 @@ type SpeechRecognitionInstance = {
 };
 
 export function VoiceConcierge({
-  positionClass = "bottom-24 right-4 sm:right-[max(1.5rem,calc(50%-255px))]",
+  positionClass = "bottom-[84px] right-3.5 sm:bottom-24 sm:right-[max(1.5rem,calc(50%-255px))]",
 }: {
   positionClass?: string;
 } = {}) {
@@ -361,7 +361,7 @@ export function VoiceConcierge({
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Open Hobita Voice Concierge"
-        className={`fixed z-40 flex items-center gap-2.5 rounded-full border border-gold/55 bg-gradient-to-br from-forest via-[#113529] to-[#0B221A] px-4 py-3 text-cream shadow-vault transition duration-200 hover:-translate-y-0.5 hover:border-gold active:scale-95 ${positionClass}`}
+        className={`fixed z-40 flex items-center gap-2 rounded-full border border-gold/55 bg-gradient-to-br from-forest via-[#113529] to-[#0B221A] px-3.5 py-2.5 text-cream shadow-vault transition duration-200 hover:-translate-y-0.5 hover:border-gold active:scale-95 sm:gap-2.5 sm:px-4 sm:py-3 ${positionClass}`}
       >
         <span className="relative flex h-2.5 w-2.5">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" />

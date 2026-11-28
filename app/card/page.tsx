@@ -115,7 +115,7 @@ export default function CardPage() {
 
         {/* Web3 Virtual Debit Card */}
         <div
-          className={`vault-card relative mx-auto mt-6 flex aspect-[1.586/1] w-full max-w-[385px] flex-col justify-between p-6 transition duration-300 ${
+          className={`vault-card relative mx-auto mt-6 flex aspect-[1.586/1] w-full max-w-[385px] flex-col justify-between p-4 transition duration-300 sm:p-6 ${
             frozen ? "opacity-85 saturate-50" : ""
           }`}
         >
@@ -172,7 +172,7 @@ export default function CardPage() {
 
           {/* Card Number & Holder */}
           <div className="relative">
-            <p className="mono text-lg font-medium tracking-[0.22em] text-cream/95 sm:text-xl">
+            <p className="mono whitespace-nowrap text-base font-medium tracking-[0.14em] text-cream/95 sm:text-xl sm:tracking-[0.22em]">
               4532 •••• •••• 4242
             </p>
             <div className="mt-3 flex items-center justify-between text-xs text-cream/80">

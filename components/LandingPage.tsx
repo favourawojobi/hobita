@@ -41,10 +41,10 @@ export function LandingPage() {
     <div className="min-h-dvh overflow-x-hidden bg-[#FFF9EF] text-[#12211F]">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-[#0B3B39]/10 bg-[#FFF9EF]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Logo className="h-8 w-8" />
-            <span className="font-[family-name:var(--font-sora),sans-serif] text-lg font-bold tracking-tight text-[#0B3B39]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-6 sm:py-3.5">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <Logo className="h-7 w-7 sm:h-8 sm:w-8" />
+            <span className="font-[family-name:var(--font-sora),sans-serif] text-base font-bold tracking-tight text-[#0B3B39] sm:text-lg">
               Hobita
             </span>
           </Link>
@@ -88,7 +88,7 @@ export function LandingPage() {
                   type="button"
                   disabled={signingIn}
                   onClick={handlePollarAuth}
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-[#0B3B39]/20 bg-white/75 px-4 text-xs font-semibold text-[#0B3B39] transition hover:border-[#0B3B39]/40 hover:bg-white disabled:opacity-50 sm:text-sm"
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-[#0B3B39]/20 bg-white/75 px-3 text-xs font-semibold text-[#0B3B39] transition hover:border-[#0B3B39]/40 hover:bg-white disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
                 >
                   Sign in
                 </button>
@@ -96,7 +96,7 @@ export function LandingPage() {
                   type="button"
                   disabled={signingIn}
                   onClick={handlePollarAuth}
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#FF8A3D] px-4 text-xs font-bold text-[#12211F] shadow-sm transition hover:brightness-105 disabled:opacity-50 sm:px-5 sm:text-sm"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-[#FF8A3D] px-3.5 text-xs font-bold text-[#12211F] shadow-sm transition hover:brightness-105 disabled:opacity-50 sm:h-10 sm:px-5 sm:text-sm"
                 >
                   {signingIn ? "Connecting..." : "Get started"}
                 </button>
@@ -477,7 +477,7 @@ export function LandingPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#0B3B39]/10 bg-white/40 py-8 text-center">
+      <footer className="border-t border-[#0B3B39]/10 bg-white/40 pb-24 pt-8 text-center sm:pb-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <p className="font-[family-name:var(--font-sora),sans-serif] text-sm font-bold text-[#0B3B39]">
             Hobita — save together, subscribe freely.

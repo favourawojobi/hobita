@@ -214,7 +214,7 @@ export default function JoinPage() {
         </p>
 
         {!connected ? (
-          <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-forest/10 bg-forest/5 p-3">
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-forest/10 bg-forest/5 p-3 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-xs font-semibold text-forest">
               Connect wallet to lock slot
             </span>
