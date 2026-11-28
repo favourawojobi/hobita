@@ -1,29 +1,43 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans, Sora } from "next/font/google";
 import "./globals.css";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import { WalletProvider } from "@/components/WalletProvider";
+import { PollarProvider } from "@/lib/pollar";
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Hobita — your savings circle, held by code",
+  title: "Hobita — Save together. Subscribe without card wahala.",
   description:
-    "A rotating savings circle on Solana. Ajo, chama, tanda, susu — one app, one shared pot, no collector holding the cash.",
+    "Hobita turns your ajo, esusu, chama or tanda into a savings circle a smart contract protects — and pays your Spotify, Netflix and ChatGPT subscriptions from one wallet you control.",
   applicationName: "Hobita",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F1E7",
+  themeColor: "#FFF9EF",
   width: "device-width",
   initialScale: 1,
 };
-
-import { PollarProvider } from "@/lib/pollar";
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className={`${sora.variable} ${jakarta.variable}`}>
+      <body className="font-[family-name:var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
         <PollarProvider
           client={{
             apiKey:

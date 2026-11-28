@@ -15,7 +15,7 @@ import { shortKey } from "@/lib/format";
 
 const tabs = [
   {
-    href: "/",
+    href: "/home",
     label: "Home",
     icon: (
       <path
@@ -81,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {/* Top Web3 Header */}
       <header className="sticky top-2 z-20 flex flex-col gap-2 rounded-3xl border border-forest/10 bg-cream/85 px-3.5 py-2.5 shadow-soft backdrop-blur-md">
         <div className="flex items-center justify-between gap-2">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/home" className="flex items-center gap-2 group">
             <Logo className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
             <div className="leading-none">
               <span className="text-base font-bold tracking-tight text-ink">
@@ -151,8 +151,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       >
         {tabs.map((tab) => {
           const active =
-            tab.href === "/"
-              ? pathname === "/"
+            tab.href === "/home"
+              ? pathname === "/home"
               : tab.href === "/circles"
                 ? pathname.startsWith("/circles") ||
                   pathname.startsWith("/circle/") ||
