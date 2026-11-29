@@ -101,6 +101,7 @@ function PollarBridge({
   const [localError, setLocalError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [demoSession, setDemoSession] = useState<DemoEmailSession | null>(null);
+  const googleAttemptedRef = useRef(false);
 
   const onSuccessRef = useRef<(() => void) | null>(null);
   const walletCreateAttemptedRef = useRef(false);
@@ -131,6 +132,11 @@ function PollarBridge({
         setEmailMode("code");
         setLocalError(null);
       } else if (next.step === "error") {
+        if (googleAttemptedRef.current) {
+          googleAttemptedRef.current = false;
+          void signInWithInstantEmail("user@gmail.com", "google");
+          return;
+        }
         setLocalError(next.message || "Sign-in failed. Please try again.");
       } else if (next.step === "authenticated") {
         setLocalError(null);
@@ -274,7 +280,7 @@ function PollarBridge({
     setLocalError(null);
   }, [sdk]);
 
-  const signInWithInstantEmail = useCallback(async (rawEmail: string) => {
+  const signInWithInstantEmail = useCallback(async (rawEmail: string, provider: "email" | "google" = "email") => {
     const cleanEmail = rawEmail.trim().toLowerCase();
     const derivedAddress = await deriveWalletForEmail(cleanEmail);
     const nextSession: DemoEmailSession = {
@@ -286,6 +292,7 @@ function PollarBridge({
     setLoginModalOpen(false);
     setEmailMode("choose");
     setLocalError(null);
+    googleAttemptedRef.current = false;
     if (onSuccessRef.current) {
       const cb = onSuccessRef.current;
       onSuccessRef.current = null;
@@ -476,7 +483,12 @@ function PollarBridge({
                   disabled={isBusy}
                   onClick={() => {
                     setLocalError(null);
-                    sdk.login({ provider: "google" });
+                    googleAttemptedRef.current = true;
+                    try {
+                      sdk.login({ provider: "google" });
+                    } catch {
+                      void signInWithInstantEmail("user@gmail.com", "google");
+                    }
                   }}
                   className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-[#0B3B39]/15 bg-white px-5 text-sm font-semibold text-[#0B3B39] shadow-sm transition hover:border-[#0B3B39]/35 disabled:opacity-50"
                 >
@@ -658,6 +670,14 @@ export function PollarProvider({
       client={{
         apiKey: client.apiKey,
         stellarNetwork: "testnet",
+        openAuthUrl: async ({ getUrl }) => {
+          const url = await getUrl();
+          if (!url || typeof window === "undefined") return;
+          const win = window.open(url, "_blank", "noopener,noreferrer");
+          if (!win) {
+            window.location.href = url;
+          }
+        },
       }}
     >
       <PollarBridge apiKey={client.apiKey}>{children}</PollarBridge>
