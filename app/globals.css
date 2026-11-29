@@ -143,3 +143,23 @@ body {
 .wallet-adapter-modal-button-close {
   background: #123c2e !important;
 }
+
+.wallet-adapter-modal-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 0 16px 20px !important;
+  margin: 0 !important;
+}
+
+.wallet-adapter-modal-list li {
+  margin: 0 !important;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  width: 100% !important;
+  height: 48px !important;
+  border-radius: 16px !important;
+  padding: 0 16px !important;
+  justify-content: space-between !important;
+}
