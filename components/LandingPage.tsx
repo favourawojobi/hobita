@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/Logo";
@@ -19,22 +18,15 @@ import {
 import { usePollar } from "@/lib/pollar";
 
 export function LandingPage() {
-  const { isLoggedIn, login } = usePollar();
+  const { isLoggedIn, openSignInModal } = usePollar();
   const router = useRouter();
-  const [signingIn, setSigningIn] = useState(false);
 
-  async function handlePollarAuth() {
+  function handlePollarAuth() {
     if (isLoggedIn) {
       router.push("/home");
       return;
     }
-    setSigningIn(true);
-    try {
-      await login({ provider: "google" });
-      router.push("/home");
-    } finally {
-      setSigningIn(false);
-    }
+    openSignInModal(() => router.push("/home"));
   }
 
   return (
@@ -86,19 +78,17 @@ export function LandingPage() {
               <>
                 <button
                   type="button"
-                  disabled={signingIn}
                   onClick={handlePollarAuth}
-                  className="inline-flex h-9 items-center justify-center rounded-full border border-[#0B3B39]/20 bg-white/75 px-3 text-xs font-semibold text-[#0B3B39] transition hover:border-[#0B3B39]/40 hover:bg-white disabled:opacity-50 sm:h-10 sm:px-4 sm:text-sm"
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-[#0B3B39]/20 bg-white/75 px-3 text-xs font-semibold text-[#0B3B39] transition hover:border-[#0B3B39]/40 hover:bg-white sm:h-10 sm:px-4 sm:text-sm"
                 >
                   Sign in
                 </button>
                 <button
                   type="button"
-                  disabled={signingIn}
                   onClick={handlePollarAuth}
-                  className="inline-flex h-9 items-center justify-center rounded-full bg-[#FF8A3D] px-3.5 text-xs font-bold text-[#12211F] shadow-sm transition hover:brightness-105 disabled:opacity-50 sm:h-10 sm:px-5 sm:text-sm"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-[#FF8A3D] px-3.5 text-xs font-bold text-[#12211F] shadow-sm transition hover:brightness-105 sm:h-10 sm:px-5 sm:text-sm"
                 >
-                  {signingIn ? "Connecting..." : "Get started"}
+                  Get started
                 </button>
               </>
             )}
@@ -139,11 +129,10 @@ export function LandingPage() {
                 ) : (
                   <button
                     type="button"
-                    disabled={signingIn}
                     onClick={handlePollarAuth}
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FF8A3D] px-7 text-sm font-bold text-[#12211F] shadow-sm transition hover:brightness-105 disabled:opacity-50"
+                    className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FF8A3D] px-7 text-sm font-bold text-[#12211F] shadow-sm transition hover:brightness-105"
                   >
-                    <span>{signingIn ? "Connecting..." : "Get started"}</span>
+                    <span>Get started</span>
                     <IconArrowRight className="h-4 w-4" />
                   </button>
                 )}
@@ -464,11 +453,10 @@ export function LandingPage() {
             ) : (
               <button
                 type="button"
-                disabled={signingIn}
                 onClick={handlePollarAuth}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FF8A3D] px-8 text-sm font-bold text-[#12211F] shadow-sm transition hover:brightness-105 disabled:opacity-50"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-[#FF8A3D] px-8 text-sm font-bold text-[#12211F] shadow-sm transition hover:brightness-105"
               >
-                <span>{signingIn ? "Connecting..." : "Get started"}</span>
+                <span>Get started</span>
                 <IconArrowRight className="h-4 w-4" />
               </button>
             )}

@@ -97,7 +97,7 @@ function ServiceIcon({ id }: { id: string }) {
 export default function SubscriptionsPage() {
   const {
     walletAddress: pollarAddress,
-    login: pollarLogin,
+    openSignInModal,
   } = usePollar();
   const { publicKey } = useWallet();
 
@@ -386,11 +386,11 @@ export default function SubscriptionsPage() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => pollarLogin({ provider: "google" })}
+                onClick={() => openSignInModal()}
                 className="btn-primary !min-h-[36px] !px-3.5 !text-xs"
               >
                 <IconWallet className="h-3.5 w-3.5" />
-                <span>Pollar Sign-In</span>
+                <span>Sign in with Pollar</span>
               </button>
               <WalletMultiButton />
             </div>

@@ -75,7 +75,13 @@ const tabs = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { isLoggedIn, walletAddress, login, logout } = usePollar();
+  const {
+    isLoggedIn,
+    provisioning,
+    walletAddress,
+    openSignInModal,
+    logout,
+  } = usePollar();
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[540px] flex-col overflow-x-hidden px-3.5 pb-36 pt-2.5 sm:px-6 sm:pt-3">
@@ -101,7 +107,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-moss opacity-60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-moss" />
                 </span>
-                <span className="mono truncate tabular-nums">{shortKey(walletAddress)}</span>
+                <span className="mono truncate tabular-nums">
+                  {provisioning
+                    ? "Setting up…"
+                    : walletAddress
+                      ? shortKey(walletAddress)
+                      : "Signed in"}
+                </span>
                 <button
                   type="button"
                   onClick={logout}
@@ -115,7 +127,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             ) : (
               <button
                 type="button"
-                onClick={() => login({ provider: "google" })}
+                onClick={() => openSignInModal()}
                 className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-forest/15 bg-white px-2.5 text-[11px] font-semibold text-forest transition hover:border-forest/30 hover:bg-sand/40 sm:h-9 sm:gap-1.5 sm:px-3"
               >
                 <IconWallet className="h-3.5 w-3.5 text-moss" />

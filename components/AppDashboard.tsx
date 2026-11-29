@@ -14,6 +14,7 @@ import {
   IconVault,
 } from "@/components/Icons";
 import { AddressChip, NetworkNode } from "@/components/Web3Elements";
+import { PollarWalletCard } from "@/components/PollarWalletCard";
 
 const PROGRAM_ID =
   process.env.NEXT_PUBLIC_PROGRAM_ID ||
@@ -77,6 +78,8 @@ export function AppDashboard() {
             <span>Explore or Join</span>
           </Link>
         </div>
+
+        <PollarWalletCard />
       </section>
 
       {/* Interactive Orbital Escrow Ring */}
