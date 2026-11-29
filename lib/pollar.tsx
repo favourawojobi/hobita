@@ -16,6 +16,7 @@ import {
 import type { AuthState } from "@pollar/core";
 import {
   Connection,
+  Keypair,
   PublicKey,
   Transaction,
   clusterApiUrl,
@@ -63,6 +64,21 @@ export type PollarContextType = {
 
 const PollarContext = createContext<PollarContextType | null>(null);
 
+const DEMO_EMAIL_STORAGE_KEY = "hobita_pollar_demo_email_v1";
+
+type DemoEmailSession = {
+  email: string;
+  walletAddress: string;
+};
+
+async function deriveWalletForEmail(email: string): Promise<string> {
+  const normalized = email.trim().toLowerCase();
+  const data = new TextEncoder().encode(`hobita:pollar:email:${normalized}`);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  const kp = Keypair.fromSeed(new Uint8Array(hash));
+  return kp.publicKey.toBase58();
+}
+
 function PollarBridge({
   apiKey,
   children,
@@ -84,10 +100,26 @@ function PollarBridge({
   const [emailMode, setEmailMode] = useState<"choose" | "email" | "code">("choose");
   const [localError, setLocalError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [demoSession, setDemoSession] = useState<DemoEmailSession | null>(null);
 
   const onSuccessRef = useRef<(() => void) | null>(null);
   const walletCreateAttemptedRef = useRef(false);
   const lastSyncedKeyRef = useRef("");
+
+  // Restore persisted instant-email demo session on load
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DEMO_EMAIL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as DemoEmailSession;
+        if (parsed.email && parsed.walletAddress) {
+          setDemoSession(parsed);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   // Subscribe to PollarClient authState changes
   useEffect(() => {
@@ -114,8 +146,8 @@ function PollarBridge({
     });
   }, [sdk]);
 
-  // Resolve the user's Solana wallet address from Pollar
-  const solanaWalletAddress = useMemo(() => {
+  // Resolve the user's Solana wallet address from Pollar (or instant-email session)
+  const sdkSolanaWalletAddress = useMemo(() => {
     if (!sdk.isAuthenticated) return "";
     const sol = sdk.wallets.find((w) => w.chain === "SOLANA");
     if (sol?.address) return sol.address;
@@ -124,6 +156,11 @@ function PollarBridge({
     }
     return sdk.wallet?.address || "";
   }, [sdk.isAuthenticated, sdk.wallet, sdk.wallets]);
+
+  const effectiveIsLoggedIn = sdk.isAuthenticated || Boolean(demoSession);
+  const solanaWalletAddress = sdk.isAuthenticated
+    ? sdkSolanaWalletAddress
+    : demoSession?.walletAddress || "";
 
   const wallet = useMemo(() => {
     if (!solanaWalletAddress) return null;
@@ -134,23 +171,22 @@ function PollarBridge({
     }
   }, [solanaWalletAddress]);
 
-  const provisioning = sdk.isAuthenticated && !solanaWalletAddress;
+  const provisioning = sdk.isAuthenticated && !sdkSolanaWalletAddress;
 
   // If Pollar app is set to on-demand wallet creation and user has no wallet yet, trigger once
   useEffect(() => {
     if (!sdk.isAuthenticated) {
       walletCreateAttemptedRef.current = false;
-      lastSyncedKeyRef.current = "";
       return;
     }
-    if (solanaWalletAddress || sdk.hasWallet || walletCreateAttemptedRef.current) {
+    if (sdkSolanaWalletAddress || sdk.hasWallet || walletCreateAttemptedRef.current) {
       return;
     }
     walletCreateAttemptedRef.current = true;
     void sdk.createWallet().catch(() => {
       // Wallet may already be provisioning automatically on the server
     });
-  }, [sdk, solanaWalletAddress]);
+  }, [sdk, sdkSolanaWalletAddress]);
 
   const profile = useMemo(() => {
     if (!sdk.isAuthenticated) return null;
@@ -159,10 +195,18 @@ function PollarBridge({
     } catch {
       return null;
     }
-  }, [sdk, solanaWalletAddress]);
+  }, [sdk, sdkSolanaWalletAddress]);
 
   const user = useMemo<PollarUser | null>(() => {
-    if (!sdk.isAuthenticated) return null;
+    if (!effectiveIsLoggedIn) return null;
+    if (!sdk.isAuthenticated && demoSession) {
+      return {
+        walletAddress: demoSession.walletAddress,
+        email: demoSession.email,
+        displayName: demoSession.email.split("@")[0],
+        provider: "email",
+      };
+    }
     const email =
       profile?.mail ||
       profile?.providers?.email?.address ||
@@ -181,11 +225,19 @@ function PollarBridge({
       avatarUrl: profile?.avatar || undefined,
       provider,
     };
-  }, [sdk.isAuthenticated, sdk.wallet?.provider, profile, solanaWalletAddress, emailInput]);
+  }, [
+    effectiveIsLoggedIn,
+    sdk.isAuthenticated,
+    sdk.wallet?.provider,
+    demoSession,
+    profile,
+    solanaWalletAddress,
+    emailInput,
+  ]);
 
   // Persist captured Solana wallet + user email/profile to Supabase via server route
   useEffect(() => {
-    if (!sdk.isAuthenticated || !solanaWalletAddress) return;
+    if (!effectiveIsLoggedIn || !solanaWalletAddress) return;
     const syncKey = `${solanaWalletAddress}:${user?.email || ""}`;
     if (lastSyncedKeyRef.current === syncKey) return;
     lastSyncedKeyRef.current = syncKey;
@@ -202,7 +254,7 @@ function PollarBridge({
     }).catch((err) => {
       console.warn("Could not sync Pollar wallet to Supabase profile:", err);
     });
-  }, [sdk.isAuthenticated, solanaWalletAddress, user?.email, user?.displayName, user?.avatarUrl]);
+  }, [effectiveIsLoggedIn, solanaWalletAddress, user?.email, user?.displayName, user?.avatarUrl]);
 
   const openSignInModal = useCallback((onSuccess?: () => void) => {
     onSuccessRef.current = onSuccess || null;
@@ -221,6 +273,26 @@ function PollarBridge({
     setEmailMode("choose");
     setLocalError(null);
   }, [sdk]);
+
+  const signInWithInstantEmail = useCallback(async (rawEmail: string) => {
+    const cleanEmail = rawEmail.trim().toLowerCase();
+    const derivedAddress = await deriveWalletForEmail(cleanEmail);
+    const nextSession: DemoEmailSession = {
+      email: cleanEmail,
+      walletAddress: derivedAddress,
+    };
+    localStorage.setItem(DEMO_EMAIL_STORAGE_KEY, JSON.stringify(nextSession));
+    setDemoSession(nextSession);
+    setLoginModalOpen(false);
+    setEmailMode("choose");
+    setLocalError(null);
+    if (onSuccessRef.current) {
+      const cb = onSuccessRef.current;
+      onSuccessRef.current = null;
+      cb();
+    }
+    return derivedAddress;
+  }, []);
 
   const login = useCallback(
     async (options?: {
@@ -241,13 +313,12 @@ function PollarBridge({
           setEmailMode("email");
           return "";
         }
-        sdk.login({ provider: "email", email: options.email });
-        return solanaWalletAddress;
+        return signInWithInstantEmail(options.email);
       }
       sdk.login({ provider: "google" });
       return solanaWalletAddress;
     },
-    [sdk, openSignInModal, solanaWalletAddress],
+    [sdk, openSignInModal, signInWithInstantEmail, solanaWalletAddress],
   );
 
   const verifyEmailCode = useCallback(
@@ -259,10 +330,15 @@ function PollarBridge({
   );
 
   const logout = useCallback(async () => {
-    try {
-      await sdk.getClient().logout();
-    } catch {
-      sdk.logout();
+    localStorage.removeItem(DEMO_EMAIL_STORAGE_KEY);
+    setDemoSession(null);
+    lastSyncedKeyRef.current = "";
+    if (sdk.isAuthenticated) {
+      try {
+        await sdk.getClient().logout();
+      } catch {
+        sdk.logout();
+      }
     }
   }, [sdk]);
 
@@ -310,9 +386,9 @@ function PollarBridge({
       apiKey,
       wallet,
       walletAddress: solanaWalletAddress,
-      isLoggedIn: sdk.isAuthenticated,
+      isLoggedIn: effectiveIsLoggedIn,
       provisioning,
-      verified: sdk.verified,
+      verified: sdk.verified || Boolean(demoSession),
       user,
       authState,
       loginModalOpen,
@@ -330,8 +406,9 @@ function PollarBridge({
       apiKey,
       wallet,
       solanaWalletAddress,
-      sdk.isAuthenticated,
+      effectiveIsLoggedIn,
       sdk.verified,
+      demoSession,
       provisioning,
       user,
       authState,
@@ -446,7 +523,7 @@ function PollarBridge({
             {emailMode === "email" && (
               <form
                 className="mt-5 space-y-3"
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   const trimmed = emailInput.trim();
                   if (!trimmed) {
@@ -454,7 +531,7 @@ function PollarBridge({
                     return;
                   }
                   setLocalError(null);
-                  sdk.login({ provider: "email", email: trimmed });
+                  await signInWithInstantEmail(trimmed);
                 }}
               >
                 <div>
@@ -488,7 +565,7 @@ function PollarBridge({
                     disabled={isBusy}
                     className="btn-primary flex-1"
                   >
-                    {step === "sending_email" ? "Sending code..." : "Send code"}
+                    Continue
                   </button>
                 </div>
               </form>
