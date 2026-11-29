@@ -18,7 +18,7 @@ import {
 import { usePollar } from "@/lib/pollar";
 
 export function LandingPage() {
-  const { isLoggedIn, openSignInModal } = usePollar();
+  const { isLoggedIn, openSignInModal, logout } = usePollar();
   const router = useRouter();
 
   function handlePollarAuth() {
@@ -67,13 +67,22 @@ export function LandingPage() {
 
           <div className="flex items-center gap-2">
             {isLoggedIn ? (
-              <Link
-                href="/home"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FF8A3D] px-5 text-xs font-bold text-[#12211F] shadow-sm transition hover:brightness-105 sm:text-sm"
-              >
-                <span>Open app</span>
-                <IconArrowRight className="h-4 w-4" />
-              </Link>
+              <>
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="inline-flex h-9 items-center justify-center rounded-full border border-[#0B3B39]/20 bg-white/75 px-3 text-xs font-semibold text-[#0B3B39] transition hover:border-[#0B3B39]/40 hover:bg-white sm:h-10 sm:px-4 sm:text-sm"
+                >
+                  Sign out
+                </button>
+                <Link
+                  href="/home"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#FF8A3D] px-4 text-xs font-bold text-[#12211F] shadow-sm transition hover:brightness-105 sm:h-10 sm:px-5 sm:text-sm"
+                >
+                  <span>Open app</span>
+                  <IconArrowRight className="h-4 w-4" />
+                </Link>
+              </>
             ) : (
               <>
                 <button
