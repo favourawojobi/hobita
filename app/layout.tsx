@@ -39,15 +39,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${sora.variable} ${jakarta.variable}`}>
       <body className="font-[family-name:var(--font-jakarta),ui-sans-serif,system-ui,sans-serif]">
-        <PollarProvider
-          client={{
-            apiKey:
-              process.env.NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY ||
-              "pub_testnet_3d1cea4eb4236ec13ad12c4bd4b0fe3c",
-          }}
-        >
-          <WalletProvider>{children}</WalletProvider>
-        </PollarProvider>
+        <WalletProvider>
+          <PollarProvider
+            client={{
+              apiKey:
+                process.env.NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY ||
+                "pub_testnet_3d1cea4eb4236ec13ad12c4bd4b0fe3c",
+            }}
+          >
+            {children}
+          </PollarProvider>
+        </WalletProvider>
       </body>
     </html>
   );

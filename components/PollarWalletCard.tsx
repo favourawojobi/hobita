@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { useConnection } from "@solana/wallet-adapter-react";
-import { usePollar } from "@/lib/pollar";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { CopyButton } from "@/components/CopyButton";
 import {
   IconRefresh,
@@ -17,29 +17,22 @@ import { USDC_MINT } from "@/lib/hobita";
 
 export function PollarWalletCard() {
   const { connection } = useConnection();
-  const {
-    isLoggedIn,
-    provisioning,
-    walletAddress,
-    wallet,
-    user,
-    openSignInModal,
-  } = usePollar();
+  const { publicKey, connected, wallet: adapterWallet } = useWallet();
 
   const [solBalance, setSolBalance] = useState<number | null>(null);
   const [usdcBalance, setUsdcBalance] = useState<number | null>(null);
   const [loadingBalances, setLoadingBalances] = useState(false);
 
   const loadBalances = useCallback(async () => {
-    if (!wallet) return;
+    if (!publicKey) return;
     setLoadingBalances(true);
     try {
-      const lamports = await connection.getBalance(wallet);
+      const lamports = await connection.getBalance(publicKey);
       setSolBalance(lamports / LAMPORTS_PER_SOL);
 
       if (USDC_MINT) {
         try {
-          const ata = getAssociatedTokenAddressSync(USDC_MINT, wallet);
+          const ata = getAssociatedTokenAddressSync(USDC_MINT, publicKey);
           const tokenBal = await connection.getTokenAccountBalance(ata);
           setUsdcBalance(Number(tokenBal.value.uiAmount || 0));
         } catch {
@@ -51,18 +44,18 @@ export function PollarWalletCard() {
     } finally {
       setLoadingBalances(false);
     }
-  }, [connection, wallet]);
+  }, [connection, publicKey]);
 
   useEffect(() => {
-    if (!wallet) {
+    if (!publicKey) {
       setSolBalance(null);
       setUsdcBalance(null);
       return;
     }
     void loadBalances();
-  }, [wallet, loadBalances]);
+  }, [publicKey, loadBalances]);
 
-  if (!isLoggedIn) {
+  if (!connected || !publicKey) {
     return (
       <section className="card mt-5 border-forest/15 bg-white/90 p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -72,63 +65,38 @@ export function PollarWalletCard() {
             </span>
             <div>
               <p className="text-xs font-bold text-ink">
-                Automatic Solana Wallet via Pollar
+                Connect Solana Wallet
               </p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-ink/60">
-                Users sign in with Google or email — no wallet setup, no seed
-                phrase. Pollar automatically creates a Solana wallet for every
-                user at sign-in, with transaction fees sponsored, so anyone can
-                join a savings circle or pay a subscription in under a minute,
-                even if they&apos;ve never touched crypto.
+                Connect Phantom, Solflare, or a Demo wallet to load your live
+                circles, SPL subscriptions, and on-chain balances.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => openSignInModal()}
-            className="btn-primary shrink-0 !min-h-[40px] !px-4 !text-xs"
-          >
-            Sign in with Google or email
-          </button>
+          <WalletMultiButton />
         </div>
       </section>
     );
   }
 
-  if (provisioning) {
-    return (
-      <section className="card mt-5 border-gold/40 bg-gold/10 p-4">
-        <div className="flex items-center gap-3">
-          <span className="h-2.5 w-2.5 animate-ping rounded-full bg-moss" />
-          <div>
-            <p className="text-xs font-bold text-forest">
-              Setting up your wallet…
-            </p>
-            <p className="text-[11px] text-ink/60">
-              Pollar is provisioning your automatic Solana wallet.
-            </p>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  const walletAddress = publicKey.toBase58();
 
   return (
-    <section className="card mt-5 border-forest/15 bg-white/95 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="vault-card mt-5 p-4">
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-forest text-gold">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-gold">
             <IconSolana className="h-4 w-4" />
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <p className="text-xs font-bold text-ink">Your Pollar Wallet</p>
-              <span className="pill bg-moss/12 py-0.5 text-[10px] text-moss">
-                Auto-created
+              <p className="text-xs font-bold text-cream">Connected Wallet</p>
+              <span className="pill bg-gold/20 py-0.5 text-[10px] text-gold">
+                {adapterWallet?.adapter?.name || "Solana"}
               </span>
             </div>
-            <p className="text-[10px] text-ink/55">
-              {user?.email || "Signed in"} · Fees sponsored (0 SOL required)
+            <p className="mono text-[10px] text-cream/60">
+              Solana Devnet · Non-custodial
             </p>
           </div>
         </div>
@@ -142,7 +110,7 @@ export function PollarWalletCard() {
             type="button"
             onClick={loadBalances}
             disabled={loadingBalances}
-            className="rounded-full border border-forest/15 bg-white p-1.5 text-forest transition hover:border-forest/30 disabled:opacity-50"
+            className="rounded-full border border-cream/20 bg-white/10 p-1.5 text-cream transition hover:bg-white/20 disabled:opacity-50"
             aria-label="Refresh wallet balances"
             title="Refresh balances"
           >
@@ -153,31 +121,30 @@ export function PollarWalletCard() {
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl border border-forest/10 bg-cream/70 p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">
+      <div className="relative mt-3 grid grid-cols-2 gap-2.5">
+        <div className="rounded-2xl border border-cream/10 bg-white/5 p-3">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-cream/55">
             Devnet USDC
           </div>
-          <div className="num mt-0.5 text-base font-bold text-ink">
+          <div className="num mt-0.5 text-base font-bold text-cream">
             ${usdcBalance !== null ? usdcBalance.toFixed(2) : "—"}
           </div>
         </div>
-        <div className="rounded-2xl border border-forest/10 bg-cream/70 p-3">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-ink/45">
+        <div className="rounded-2xl border border-cream/10 bg-white/5 p-3">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-cream/55">
             Devnet SOL
           </div>
-          <div className="num mt-0.5 text-base font-bold text-ink">
+          <div className="num mt-0.5 text-base font-bold text-cream">
             {solBalance !== null ? solBalance.toFixed(4) : "—"} SOL
           </div>
         </div>
       </div>
 
-      <p className="mt-2.5 flex items-start gap-1.5 text-[10px] leading-relaxed text-ink/55">
-        <IconShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-moss" />
+      <p className="relative mt-2.5 flex items-start gap-1.5 text-[10px] leading-relaxed text-cream/65">
+        <IconShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
         <span>
-          Users sign in with Google or email — no wallet setup, no seed phrase.
-          Pollar automatically creates a Solana wallet for every user at
-          sign-in, with transaction fees sponsored.
+          Your wallet signs Anchor escrow instructions and capped SPL
+          delegations directly on Solana devnet.
         </span>
       </p>
     </section>

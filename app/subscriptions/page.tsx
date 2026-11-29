@@ -12,7 +12,6 @@ import {
   IconTerminal,
   IconTv,
   IconVolume,
-  IconWallet,
 } from "@/components/Icons";
 import { NetworkNode } from "@/components/Web3Elements";
 import { usePollar } from "@/lib/pollar";
@@ -97,7 +96,6 @@ function ServiceIcon({ id }: { id: string }) {
 export default function SubscriptionsPage() {
   const {
     walletAddress: pollarAddress,
-    openSignInModal,
   } = usePollar();
   const { publicKey } = useWallet();
 
@@ -377,23 +375,13 @@ export default function SubscriptionsPage() {
           <div className="card mt-4 flex flex-col items-center justify-between gap-3 border-forest/15 bg-white/90 sm:flex-row">
             <div>
               <p className="text-xs font-bold text-forest">
-                Connect a wallet to subscribe
+                Connect a Solana wallet to subscribe
               </p>
               <p className="mt-0.5 text-[11px] text-ink/55">
-                Pollar embedded login or any Solana wallet
+                Phantom, Solflare, or Demo wallet on devnet
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => openSignInModal()}
-                className="btn-primary !min-h-[36px] !px-3.5 !text-xs"
-              >
-                <IconWallet className="h-3.5 w-3.5" />
-                <span>Sign in with Pollar</span>
-              </button>
-              <WalletMultiButton />
-            </div>
+            <WalletMultiButton />
           </div>
         )}
 
