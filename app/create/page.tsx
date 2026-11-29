@@ -11,6 +11,7 @@ import {
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { AnchorProvider } from "@anchor-lang/core";
 import { Shell } from "@/components/Shell";
+import { FaucetButton } from "@/components/FaucetButton";
 import {
   IconArrowRight,
   IconMinus,
@@ -287,6 +288,12 @@ export default function CreatePage() {
         <span>{busy ? "Deploying circle PDA..." : "Deploy Circle On-Chain"}</span>
         {!busy && <IconArrowRight className="h-4 w-4" />}
       </button>
+
+      {connected && (
+        <div className="mt-2.5">
+          <FaucetButton amount={500} />
+        </div>
+      )}
 
       {!USDC_MINT && (
         <p className="mt-3 text-center text-[11px] text-coral">
